@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wish-Anything — Happy Birthday</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Top Controls Bar -->
+  <div class="top-bar">
+    <button
+      type="button"
+      class="pill-btn"
+      id="motion-toggle-btn"
+      aria-label="Pause background animations"
+    >
+      Pause motion
+    </button>
+    <div class="top-bar-right">
+      <button type="button" class="pill-btn" id="open-customize-btn">
+        ✏️ Customize
+      </button>
+    </div>
+  </div>
+
+  <main class="card-viewport">
+    <div class="card-frame" id="card-frame">
+      <!-- Floating Hearts Background Layer -->
+      <div class="floating-hearts" id="floating-hearts" aria-hidden="true"></div>
+
+      <!-- STAGE 0: Optional 4-Digit Passcode Lock -->
+      <section class="stage is-active" id="stage-lock" aria-labelledby="lock-heading" hidden>
+        <div class="stage-inner center-stage">
+          <div class="lock-icon" aria-hidden="true">🔐</div>
+          <h1 id="lock-heading" class="stage-title-script">A Little Secret</h1>
+          <p class="stage-subtitle">
+            Enter the 4-digit passcode to unlock your birthday surprise.
+          </p>
+          <form id="passcode-form" class="passcode-form">
+            <label for="passcode-input" class="visually-hidden">4-digit passcode</label>
+            <input
+              type="text"
+              id="passcode-input"
+              name="passcode"
+              inputmode="numeric"
+              pattern="\d{4}"
+              maxlength="4"
+              autocomplete="one-time-code"
+              placeholder="••••"
+              required
+              class="passcode-input"
+            >
+            <p id="passcode-error" class="error-text" role="status" aria-live="polite"></p>
+            <button type="submit" class="btn btn-primary">Unlock Surprise</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- STAGE 1: Intro Greeting -->
+      <section class="stage" id="stage-intro" aria-labelledby="intro-heading">
+        <div class="stage-inner center-stage">
+          <p class="eyebrow" id="birthday-badge">A celebration in a link</p>
+          <h1 id="intro-heading" class="hero-title">
+            Happy Birthday,<br>
+            <span class="accent-script" id="her-name">My Favorite Person</span>
+          </h1>
+          <p class="stage-subtitle" id="hero-subtitle">
+            I made this little interactive card just for you. Ready for your surprise?
+          </p>
+          <div class="mascot-badge" id="intro-mascot" aria-hidden="true">🧸</div>
+          <div class="intro-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="tap-to-open-btn">
+              Tap to Open ✨
+            </button>
+            <button type="button" class="btn btn-secondary" id="intro-customize-btn">
+              Make Your Own ✏️
+            </button>
+          </div>
+          <div class="how-it-works" aria-label="How this card works">
+            <p class="how-title">How it works</p>
+            <p class="how-text">
+              Tap <strong>Open</strong> to pop 4 balloons, blow out the candle, cut the cake, and read the letter — or tap <strong>Make Your Own</strong> to customize names, theme, photos, and copy a shareable link.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 2: Pop All 4 Balloons Mini-Game -->
+      <section class="stage" id="stage-balloons" aria-labelledby="balloons-heading" hidden>
+        <div class="stage-inner center-stage">
+          <p class="eyebrow">Mini-Game</p>
+          <h2 id="balloons-heading" class="stage-title-script">Pop All 4 Balloons!</h2>
+          <p class="stage-subtitle" id="balloon-status" aria-live="polite">
+            Tap each balloon to pop it (0 / 4 popped)
+          </p>
+
+          <div class="balloons-grid" id="balloons-grid">
+            <!-- Populated by script.js -->
+          </div>
+
+          <button type="button" class="btn btn-primary" id="balloons-next-btn" hidden>
+            Continue to Cake 🎂
+          </button>
+        </div>
+      </section>
+
+      <!-- STAGE 3: Cake, Candle Blow & Cut -->
+      <section class="stage" id="stage-cake" aria-labelledby="cake-heading" hidden>
+        <div class="stage-inner center-stage">
+          <div class="bunting" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <p class="eyebrow">Make a Wish</p>
+          <h2 id="cake-heading" class="stage-title-script">Blow Out the Candle!</h2>
+          <p class="stage-subtitle" id="wish-instruction">
+            Tap the flame to blow it out, then cut a slice of your birthday cake.
+          </p>
+
+          <div class="cake-celebration-row">
+            <span class="celebration-mascot" id="cake-mascot" aria-hidden="true">🧸</span>
+            <button
+              type="button"
+              class="cake-button"
+              id="candle-btn"
+              aria-pressed="false"
+              aria-label="Blow out the birthday candle"
+            >
+              <span class="candle-flame" id="candle-flame" aria-hidden="true"></span>
+              <span class="candle-wick" aria-hidden="true"></span>
+              <span class="candle-body" aria-hidden="true"></span>
+              <span class="cake-top" id="cake-top" aria-hidden="true"></span>
+              <span class="cake-base" id="cake-base" aria-hidden="true">
+                <span class="cake-label">HAPPY BDAY</span>
+              </span>
+            </button>
+          </div>
+
+          <p class="wish-message" id="wish-message" aria-live="polite"></p>
+
+          <div class="stage-actions">
+            <button type="button" class="btn btn-secondary" id="cut-cake-btn" hidden>
+              Cut the Cake 🍰
+            </button>
+            <button type="button" class="btn btn-primary" id="cake-next-btn" hidden>
+              See Our Memories 📸
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 4: Memories & Bond Traits -->
+      <section class="stage" id="stage-memories" aria-labelledby="memories-heading" hidden>
+        <div class="stage-inner">
+          <div class="stage-header-compact">
+            <p class="eyebrow">Why You Are Special</p>
+            <h2 id="memories-heading" class="stage-title-script">Our Moments &amp; Bond</h2>
+          </div>
+
+          <div class="traits-row" id="traits-row" aria-label="What I adore about you">
+            <!-- Populated by script.js -->
+          </div>
+
+          <div class="polaroid-grid" id="memories-grid">
+            <!-- Populated by script.js -->
+          </div>
+
+          <div class="stage-footer-nav">
+            <button type="button" class="btn btn-primary" id="memories-next-btn">
+              Read My Letter 💌
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 5: Final Personal Letter -->
+      <section class="stage" id="stage-letter" aria-labelledby="letter-heading" hidden>
+        <div class="stage-inner">
+          <article class="letter-card">
+            <div class="letter-seal" aria-hidden="true">♥</div>
+            <h2 id="letter-heading" class="stage-title-script">For You, Always</h2>
+            <div class="letter-body" id="letter-body">
+              <!-- Populated by script.js -->
+            </div>
+            <p class="letter-signoff">
+              With all my love,<br>
+              <span class="signature" id="his-name">Your Boyfriend</span>
+            </p>
+          </article>
+
+          <div class="stage-footer-nav">
+            <button type="button" class="btn btn-secondary" id="replay-btn">
+              Replay Card ↺
+            </button>
+            <button type="button" class="btn btn-primary" id="letter-customize-btn">
+              Make Your Own ✨
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stage Progress Dots -->
+      <nav class="stage-dots" id="stage-dots" aria-label="Card progress">
+        <button type="button" class="dot is-current" data-stage="stage-intro" aria-label="Step 1: Greeting"></button>
+        <button type="button" class="dot" data-stage="stage-balloons" aria-label="Step 2: Balloons"></button>
+        <button type="button" class="dot" data-stage="stage-cake" aria-label="Step 3: Cake"></button>
+        <button type="button" class="dot" data-stage="stage-memories" aria-label="Step 4: Memories"></button>
+        <button type="button" class="dot" data-stage="stage-letter" aria-label="Step 5: Letter"></button>
+      </nav>
+    </div>
+  </main>
+
+  <!-- Memory Detail Modal -->
+  <dialog id="memory-dialog" class="memory-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dialog-content">
+      <button type="button" class="dialog-close" id="dialog-close-btn" aria-label="Close memory">
+        ✕
+      </button>
+      <div class="dialog-photo-wrap" id="dialog-photo-wrap"></div>
+      <div class="dialog-text">
+        <p class="dialog-date" id="dialog-date"></p>
+        <h1 id="dialog-title" class="dialog-title"></h1>
+        <p class="dialog-story" id="dialog-story"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dynamic Personalization Modal -->
+  <dialog id="customize-dialog" class="customize-dialog" closedby="any" aria-labelledby="customize-title">
+    <div class="customize-header">
+      <h1 id="customize-title" class="customize-title">Create &amp; Customize Card</h1>
+      <button type="button" class="dialog-close customize-close" id="customize-close-btn" aria-label="Close editor">
+        ✕
+      </button>
+    </div>
+
+    <form id="customize-form" class="customize-form" aria-labelledby="customize-title">
+      <fieldset class="form-fieldset">
+        <legend>Theme &amp; Style</legend>
+        <div class="theme-options">
+          <label class="theme-choice">
+            <input type="radio" name="theme" value="cute" checked>
+            <span>Cute &amp; Sweet</span>
+          </label>
+          <label class="theme-choice">
+            <input type="radio" name="theme" value="lanterns">
+            <span>Sky Lanterns</span>
+          </label>
+          <label class="theme-choice">
+            <input type="radio" name="theme" value="lavender">
+            <span>Lavender</span>
+          </label>
+          <label class="theme-choice">
+            <input type="radio" name="theme" value="midnight">
+            <span>Midnight</span>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-mascot">Companion mascot</label>
+            <select id="input-mascot" name="mascot">
+              <option value="🧸">Teddy Bear 🧸</option>
+              <option value="🐰">Cute Bunny 🐰</option>
+              <option value="🐼">Party Panda 🐼</option>
+              <option value="🐱">Sweet Kitty 🐱</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="input-cake-style">Cake flavor</label>
+            <select id="input-cake-style" name="cakeStyle">
+              <option value="strawberry">Strawberry Princess</option>
+              <option value="chocolate">Chocolate Fantasy</option>
+              <option value="galaxy">Galaxy Classic</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-fieldset">
+        <legend>Names &amp; Optional Lock</legend>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-her-name">Recipient's name <span aria-hidden="true">*</span></label>
+            <input type="text" id="input-her-name" name="herName" required maxlength="60">
+          </div>
+          <div class="form-group">
+            <label for="input-his-name">Sender's name <span aria-hidden="true">*</span></label>
+            <input type="text" id="input-his-name" name="hisName" required maxlength="60">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="input-badge">Top badge text</label>
+            <input type="text" id="input-badge" name="badge" maxlength="80">
+          </div>
+          <div class="form-group">
+            <label for="input-passcode">4-digit passcode (optional)</label>
+            <input
+              type="text"
+              id="input-passcode"
+              name="passcode"
+              inputmode="numeric"
+              pattern="\d{4}"
+              maxlength="4"
+              placeholder="Leave blank for none"
+            >
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="input-hero-subtitle">Greeting subtitle</label>
+          <textarea id="input-hero-subtitle" name="heroSubtitle" rows="2" maxlength="250"></textarea>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-fieldset">
+        <legend>Bond Traits (Things I Adore)</legend>
+        <div id="reasons-editor-list" class="dynamic-list"></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="add-reason-btn">
+          + Add Trait
+        </button>
+      </fieldset>
+
+      <fieldset class="form-fieldset">
+        <legend>Photo Memories</legend>
+        <div id="memories-editor-list" class="dynamic-list"></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="add-memory-btn">
+          + Add Memory
+        </button>
+      </fieldset>
+
+      <fieldset class="form-fieldset">
+        <legend>Personal Letter &amp; Wish</legend>
+        <div class="form-group">
+          <label for="input-letter">Birthday letter (separate paragraphs with a blank line)</label>
+          <textarea id="input-letter" name="letter" rows="4"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="input-wish-text">Message after blowing out the candle</label>
+          <input type="text" id="input-wish-text" name="wishGrantedText" maxlength="200">
+        </div>
+      </fieldset>
+
+      <p id="customize-status" class="customize-status" role="status" aria-live="polite"></p>
+
+      <div class="customize-actions">
+        <button type="submit" class="btn btn-primary">Save &amp; Preview</button>
+        <button type="button" class="btn btn-secondary" id="copy-share-link-btn">Copy Shareable Link</button>
+        <button type="button" class="btn btn-ghost" id="reset-defaults-btn">Reset</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
