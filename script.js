@@ -377,60 +377,64 @@ document.getElementById('tap-to-open-btn').addEventListener('click', () => {
 });
 
 function setupBalloons() {
-  const colors = ['#90dbf4', '#ff8fab', '#95d5b2', '#cdb4db'];
+  const palette = ['#90dbf4', '#ff8fab', '#95d5b2', '#cdb4db', '#ffd166', '#ffadad'];
+  const lines = activeConfig.pickupLines;
+  const totalBalloons = Math.max(4, lines.length);
+  const heading = document.getElementById('balloons-heading');
   const grid = document.getElementById('balloons-grid');
   const status = document.getElementById('balloon-status');
   const pickupEl = document.getElementById('balloon-pickup-line');
   const nextBtn = document.getElementById('balloons-next-btn');
 
   let poppedCount = 0;
-  status.textContent = 'Tap each balloon to pop it (0 / 4 popped)';
+  heading.textContent = `Pop All ${totalBalloons} Balloons!`;
+  status.textContent = `Tap each balloon to pop it (0 / ${totalBalloons} popped)`;
   pickupEl.hidden = true;
   pickupEl.textContent = '';
   nextBtn.hidden = true;
 
-  grid.replaceChildren(
-    ...colors.map((color, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'balloon-wrap';
-      btn.setAttribute('aria-label', `Pop balloon ${idx + 1}`);
+  const balloons = Array.from({ length: totalBalloons }, (_, idx) => {
+    const color = palette[idx % palette.length];
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'balloon-wrap';
+    btn.setAttribute('aria-label', `Pop balloon ${idx + 1}`);
 
-      const body = document.createElement('span');
-      body.className = 'balloon-body';
-      body.style.setProperty('--balloon-color', color);
+    const body = document.createElement('span');
+    body.className = 'balloon-body';
+    body.style.setProperty('--balloon-color', color);
 
-      const str = document.createElement('span');
-      str.className = 'balloon-string';
-      str.setAttribute('aria-hidden', 'true');
+    const str = document.createElement('span');
+    str.className = 'balloon-string';
+    str.setAttribute('aria-hidden', 'true');
 
-      btn.append(body, str);
-      btn.addEventListener('click', () => {
-        if (btn.classList.contains('is-popped')) return;
-        btn.classList.add('is-popped');
-        btn.disabled = true;
-        body.textContent = '✨';
-        poppedCount += 1;
-        status.textContent = `Tap each balloon to pop it (${poppedCount} / 4 popped)`;
+    btn.append(body, str);
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('is-popped')) return;
+      btn.classList.add('is-popped');
+      btn.disabled = true;
+      body.textContent = '✨';
+      poppedCount += 1;
+      status.textContent = `Tap each balloon to pop it (${poppedCount} / ${totalBalloons} popped)`;
 
-        const lines = activeConfig.pickupLines;
-        if (lines.length > 0) {
-          pickupEl.textContent = `"${lines[(poppedCount - 1) % lines.length]}"`;
-          pickupEl.hidden = false;
-          pickupEl.classList.remove('is-pop-in');
-          void pickupEl.offsetWidth;
-          pickupEl.classList.add('is-pop-in');
-        }
+      if (lines.length > 0) {
+        pickupEl.textContent = `"${lines[(poppedCount - 1) % lines.length]}"`;
+        pickupEl.hidden = false;
+        pickupEl.classList.remove('is-pop-in');
+        void pickupEl.offsetWidth;
+        pickupEl.classList.add('is-pop-in');
+      }
 
-        if (poppedCount === 4) {
-          status.textContent = 'Yay! All 4 balloons popped! 🎉';
-          nextBtn.hidden = false;
-          launchConfetti();
-        }
-      });
-      return btn;
-    })
-  );
+      if (poppedCount === totalBalloons) {
+        status.textContent = `Yay! All ${totalBalloons} balloons popped! 🎉`;
+        nextBtn.hidden = false;
+        launchConfetti();
+      }
+    });
+    return btn;
+  });
+
+  grid.replaceChildren(...balloons);
 }
 
 document.getElementById('balloons-next-btn').addEventListener('click', () => {
@@ -549,11 +553,34 @@ function openMemoryDialog(memory) {
 // ============================================================
 const customizeDialog = document.getElementById('customize-dialog');
 const customizeForm = document.getElementById('customize-form');
+const pickupLinesEditorList = document.getElementById('pickup-lines-editor-list');
 const reasonsEditorList = document.getElementById('reasons-editor-list');
 const memoriesEditorList = document.getElementById('memories-editor-list');
 const customizeStatus = document.getElementById('customize-status');
 
 setupLightDismissFallback(customizeDialog);
+
+function createPickupLineEditorRow(value = '') {
+  const row = document.createElement('div');
+  row.className = 'reason-editor-row';
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.name = 'pickupLineItem';
+  input.value = value;
+  input.placeholder = 'Write a sweet or flirty pickup line...';
+  input.setAttribute('aria-label', 'Pickup line');
+
+  const removeBtn = document.createElement('button');
+  removeBtn.type = 'button';
+  removeBtn.className = 'btn-remove';
+  removeBtn.textContent = '✕';
+  removeBtn.setAttribute('aria-label', 'Remove pickup line');
+  removeBtn.addEventListener('click', () => row.remove());
+
+  row.append(input, removeBtn);
+  return row;
+}
 
 function createReasonEditorRow(value = '') {
   const row = document.createElement('div');
@@ -735,10 +762,12 @@ function openCustomizeDialog() {
   document.getElementById('input-badge').value = activeConfig.badge;
   document.getElementById('input-passcode').value = activeConfig.passcode;
   document.getElementById('input-hero-subtitle').value = activeConfig.heroSubtitle;
-  document.getElementById('input-pickup-lines').value = activeConfig.pickupLines.join('\n');
   document.getElementById('input-letter').value = activeConfig.letterParagraphs.join('\n\n');
   document.getElementById('input-wish-text').value = activeConfig.wishGrantedText;
 
+  pickupLinesEditorList.replaceChildren(
+    ...activeConfig.pickupLines.map((line) => createPickupLineEditorRow(line))
+  );
   reasonsEditorList.replaceChildren(...activeConfig.reasons.map((r) => createReasonEditorRow(r)));
   memoriesEditorList.replaceChildren(
     ...activeConfig.memories.map((m, idx) => createMemoryEditorCard(m, idx))
@@ -769,10 +798,10 @@ function readConfigFromForm() {
     })
   );
 
-  const pickupLines = document
-    .getElementById('input-pickup-lines')
-    .value.split('\n')
-    .map((l) => l.trim())
+  const pickupLines = Array.from(
+    pickupLinesEditorList.querySelectorAll('input[name="pickupLineItem"]')
+  )
+    .map((el) => el.value.trim())
     .filter(Boolean);
 
   return sanitizeConfig({
@@ -798,6 +827,12 @@ document.getElementById('letter-customize-btn').addEventListener('click', openCu
 document
   .getElementById('customize-close-btn')
   .addEventListener('click', () => customizeDialog.close());
+
+document.getElementById('add-pickup-line-btn').addEventListener('click', () => {
+  const row = createPickupLineEditorRow('');
+  pickupLinesEditorList.appendChild(row);
+  row.querySelector('input').focus();
+});
 
 document.getElementById('add-reason-btn').addEventListener('click', () => {
   const row = createReasonEditorRow('');
