@@ -692,10 +692,25 @@ function createPickupLineEditorRow(value = '') {
   removeBtn.className = 'btn-remove';
   removeBtn.textContent = '✕';
   removeBtn.setAttribute('aria-label', 'Remove pickup line');
-  removeBtn.addEventListener('click', () => row.remove());
+  removeBtn.addEventListener('click', () => {
+    if (pickupLinesEditorList.children.length <= 1) return;
+    row.remove();
+    document.getElementById('input-balloon-count').value = String(
+      pickupLinesEditorList.children.length
+    );
+  });
 
   row.append(input, removeBtn);
   return row;
+}
+
+function syncPickupLineRowsToCount(count) {
+  while (pickupLinesEditorList.children.length < count) {
+    pickupLinesEditorList.appendChild(createPickupLineEditorRow(''));
+  }
+  while (pickupLinesEditorList.children.length > count) {
+    pickupLinesEditorList.lastElementChild.remove();
+  }
 }
 
 function createReasonEditorRow(value = '') {
@@ -908,6 +923,7 @@ function openCustomizeDialog() {
   pickupLinesEditorList.replaceChildren(
     ...activeConfig.pickupLines.map((line) => createPickupLineEditorRow(line))
   );
+  syncPickupLineRowsToCount(activeConfig.balloonCount);
   reasonsEditorList.replaceChildren(...activeConfig.reasons.map((r) => createReasonEditorRow(r)));
   couponsEditorList.replaceChildren(...activeConfig.coupons.map((c) => createCouponEditorRow(c)));
   memoriesEditorList.replaceChildren(
@@ -976,9 +992,17 @@ document
   .getElementById('customize-close-btn')
   .addEventListener('click', () => customizeDialog.close());
 
+document.getElementById('input-balloon-count').addEventListener('change', (e) => {
+  syncPickupLineRowsToCount(Number(e.target.value));
+});
+
 document.getElementById('add-pickup-line-btn').addEventListener('click', () => {
+  if (pickupLinesEditorList.children.length >= 10) return;
   const row = createPickupLineEditorRow('');
   pickupLinesEditorList.appendChild(row);
+  document.getElementById('input-balloon-count').value = String(
+    pickupLinesEditorList.children.length
+  );
   row.querySelector('input').focus();
 });
 
