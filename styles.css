@@ -544,6 +544,31 @@ body {
   display: none;
 }
 
+.balloon-pickup-line {
+  margin: 0.25rem 0 0.4rem;
+  padding: 0.85rem 1.15rem;
+  max-width: 36ch;
+  border-radius: 16px;
+  background-color: var(--card-surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 20px rgba(44, 30, 33, 0.08);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: var(--accent-deep);
+}
+
+.balloon-pickup-line[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .balloon-pickup-line.is-pop-in {
+    animation: stage-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
 /* Stage 3: Bunting + Cake */
 .bunting {
   display: flex;

@@ -104,6 +104,8 @@
             <!-- Populated by script.js -->
           </div>
 
+          <p class="balloon-pickup-line" id="balloon-pickup-line" aria-live="polite" hidden></p>
+
           <button type="button" class="btn btn-primary" id="balloons-next-btn" hidden>
             Continue to Cake 🎂
           </button>
@@ -315,6 +317,14 @@
         <div class="form-group">
           <label for="input-hero-subtitle">Greeting subtitle</label>
           <textarea id="input-hero-subtitle" name="heroSubtitle" rows="2" maxlength="250"></textarea>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-fieldset">
+        <legend>Balloon Pickup Lines</legend>
+        <div class="form-group">
+          <label for="input-pickup-lines">4 lines revealed as balloons pop (one per line)</label>
+          <textarea id="input-pickup-lines" name="pickupLines" rows="4"></textarea>
         </div>
       </fieldset>
 

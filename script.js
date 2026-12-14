@@ -56,6 +56,12 @@ const DEFAULT_CONFIG = {
   badge: 'A celebration in a link',
   heroSubtitle:
     'I made this little interactive card just for you. Ready for your surprise?',
+  pickupLines: [
+    'Are you a birthday wish? Because every single time I look at you, my heart skips a beat. ✨',
+    'Do you have a map? Because I keep getting lost in your eyes—and honestly, I never want to be found. 💫',
+    'I was going to get you something sweet for your birthday, then I realized nothing compares to your smile. 😊',
+    'If beauty were time, you would be an eternity—happy birthday to my favorite person in the universe! 💖',
+  ],
   reasons: ['Always there', 'Super loyal', 'True bestie', 'Kind heart', 'My favorite laugh'],
   memories: [
     {
@@ -144,6 +150,10 @@ function sanitizeConfig(raw) {
     badge: typeof raw.badge === 'string' ? raw.badge.trim() : base.badge,
     heroSubtitle:
       typeof raw.heroSubtitle === 'string' ? raw.heroSubtitle.trim() : base.heroSubtitle,
+    pickupLines:
+      Array.isArray(raw.pickupLines) && raw.pickupLines.length
+        ? raw.pickupLines.map((l) => String(l).trim()).filter(Boolean)
+        : base.pickupLines,
     reasons: Array.isArray(raw.reasons)
       ? raw.reasons.map((r) => String(r).trim()).filter(Boolean)
       : base.reasons,
@@ -370,10 +380,13 @@ function setupBalloons() {
   const colors = ['#90dbf4', '#ff8fab', '#95d5b2', '#cdb4db'];
   const grid = document.getElementById('balloons-grid');
   const status = document.getElementById('balloon-status');
+  const pickupEl = document.getElementById('balloon-pickup-line');
   const nextBtn = document.getElementById('balloons-next-btn');
 
   let poppedCount = 0;
   status.textContent = 'Tap each balloon to pop it (0 / 4 popped)';
+  pickupEl.hidden = true;
+  pickupEl.textContent = '';
   nextBtn.hidden = true;
 
   grid.replaceChildren(
@@ -399,6 +412,15 @@ function setupBalloons() {
         body.textContent = '✨';
         poppedCount += 1;
         status.textContent = `Tap each balloon to pop it (${poppedCount} / 4 popped)`;
+
+        const lines = activeConfig.pickupLines;
+        if (lines.length > 0) {
+          pickupEl.textContent = `"${lines[(poppedCount - 1) % lines.length]}"`;
+          pickupEl.hidden = false;
+          pickupEl.classList.remove('is-pop-in');
+          void pickupEl.offsetWidth;
+          pickupEl.classList.add('is-pop-in');
+        }
 
         if (poppedCount === 4) {
           status.textContent = 'Yay! All 4 balloons popped! 🎉';
@@ -713,6 +735,7 @@ function openCustomizeDialog() {
   document.getElementById('input-badge').value = activeConfig.badge;
   document.getElementById('input-passcode').value = activeConfig.passcode;
   document.getElementById('input-hero-subtitle').value = activeConfig.heroSubtitle;
+  document.getElementById('input-pickup-lines').value = activeConfig.pickupLines.join('\n');
   document.getElementById('input-letter').value = activeConfig.letterParagraphs.join('\n\n');
   document.getElementById('input-wish-text').value = activeConfig.wishGrantedText;
 
@@ -746,6 +769,12 @@ function readConfigFromForm() {
     })
   );
 
+  const pickupLines = document
+    .getElementById('input-pickup-lines')
+    .value.split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+
   return sanitizeConfig({
     theme: selectedTheme,
     mascot: document.getElementById('input-mascot').value,
@@ -755,6 +784,7 @@ function readConfigFromForm() {
     hisName: document.getElementById('input-his-name').value,
     badge: document.getElementById('input-badge').value,
     heroSubtitle: document.getElementById('input-hero-subtitle').value,
+    pickupLines,
     reasons,
     memories,
     letterParagraphs,
