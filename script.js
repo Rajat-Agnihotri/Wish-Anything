@@ -447,26 +447,30 @@ function setupBalloons() {
   const heading = document.getElementById('balloons-heading');
   const grid = document.getElementById('balloons-grid');
   const status = document.getElementById('balloon-status');
+  const stepNextBtn = document.getElementById('balloon-step-next-btn');
   const nextBtn = document.getElementById('balloons-next-btn');
 
+  let currentIdx = 0;
   let poppedCount = 0;
   heading.textContent = `Pop All ${totalBalloons} Balloons!`;
-  status.textContent = `Tap each balloon to pop it (0 / ${totalBalloons} popped)`;
+  status.textContent = `Tap the balloon to pop it (0 / ${totalBalloons} popped)`;
   grid.replaceChildren();
+  stepNextBtn.hidden = true;
   nextBtn.hidden = true;
 
   function spawnBalloon(idx) {
-    if (idx >= totalBalloons) return;
+    currentIdx = idx;
+    stepNextBtn.hidden = true;
     const color = palette[idx % palette.length];
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'balloon-wrap';
-    btn.setAttribute('aria-label', `Pop balloon ${idx + 1}`);
+    btn.setAttribute('aria-label', `Pop balloon ${idx + 1} of ${totalBalloons}`);
 
     const body = document.createElement('span');
     body.className = 'balloon-body';
     body.style.setProperty('--balloon-color', color);
-    body.textContent = `Tap to pop ✨ #${idx + 1}`;
+    body.textContent = `Tap to pop ✨\n#${idx + 1}`;
 
     const str = document.createElement('span');
     str.className = 'balloon-string';
@@ -490,21 +494,23 @@ function setupBalloons() {
 
       body.replaceChildren(icon, lineSpan);
       poppedCount += 1;
-      status.textContent = `Tap each balloon to pop it (${poppedCount} / ${totalBalloons} popped)`;
+      status.textContent = `${poppedCount} / ${totalBalloons} popped`;
+      launchConfetti();
 
       if (idx + 1 < totalBalloons) {
-        setTimeout(() => spawnBalloon(idx + 1), prefersReducedMotion ? 0 : 260);
-      }
-
-      if (poppedCount === totalBalloons) {
+        stepNextBtn.hidden = false;
+      } else {
         status.textContent = `Yay! All ${totalBalloons} balloons popped! 🎉`;
         nextBtn.hidden = false;
-        launchConfetti();
       }
     });
 
-    grid.appendChild(btn);
+    grid.replaceChildren(btn);
   }
+
+  stepNextBtn.onclick = () => {
+    spawnBalloon(currentIdx + 1);
+  };
 
   spawnBalloon(0);
 }
