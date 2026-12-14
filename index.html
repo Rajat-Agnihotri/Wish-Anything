@@ -14,14 +14,25 @@
 
   <!-- Top Controls Bar -->
   <div class="top-bar">
-    <button
-      type="button"
-      class="pill-btn"
-      id="motion-toggle-btn"
-      aria-label="Pause background animations"
-    >
-      Pause motion
-    </button>
+    <div class="top-bar-left">
+      <button
+        type="button"
+        class="pill-btn"
+        id="motion-toggle-btn"
+        aria-label="Pause background animations"
+      >
+        Pause motion
+      </button>
+      <button
+        type="button"
+        class="pill-btn"
+        id="music-toggle-btn"
+        aria-pressed="false"
+        aria-label="Play romantic birthday melody"
+      >
+        🎵 Music: Off
+      </button>
+    </div>
     <div class="top-bar-right">
       <button type="button" class="pill-btn" id="open-customize-btn">
         ✏️ Customize
@@ -73,6 +84,7 @@
           <p class="stage-subtitle" id="hero-subtitle">
             I made this little interactive card just for you. Ready for your surprise?
           </p>
+          <p class="love-counter" id="love-counter" hidden></p>
           <div class="mascot-badge" id="intro-mascot" aria-hidden="true">🧸</div>
           <div class="intro-actions">
             <button type="button" class="btn btn-primary btn-lg" id="tap-to-open-btn">
@@ -172,6 +184,13 @@
             <!-- Populated by script.js -->
           </div>
 
+          <div class="coupons-section" id="coupons-section">
+            <p class="coupons-heading">Tap a Love Coupon to Claim 🎟️</p>
+            <div class="coupons-grid" id="coupons-grid">
+              <!-- Populated by script.js -->
+            </div>
+          </div>
+
           <div class="stage-footer-nav">
             <button type="button" class="btn btn-primary" id="memories-next-btn">
               Read My Letter 💌
@@ -194,6 +213,13 @@
               <span class="signature" id="his-name">Your Boyfriend</span>
             </p>
           </article>
+
+          <div class="kiss-wrap">
+            <button type="button" class="btn btn-primary" id="send-kiss-btn">
+              Send a Kiss Back 💋
+            </button>
+            <p class="kiss-status" id="kiss-status" aria-live="polite"></p>
+          </div>
 
           <div class="stage-footer-nav">
             <button type="button" class="btn btn-secondary" id="replay-btn">
@@ -318,6 +344,10 @@
           <label for="input-hero-subtitle">Greeting subtitle</label>
           <textarea id="input-hero-subtitle" name="heroSubtitle" rows="2" maxlength="250"></textarea>
         </div>
+        <div class="form-group">
+          <label for="input-special-date">Special date / anniversary (optional — shows days together)</label>
+          <input type="date" id="input-special-date" name="specialDate">
+        </div>
       </fieldset>
 
       <fieldset class="form-fieldset">
@@ -333,6 +363,14 @@
         <div id="reasons-editor-list" class="dynamic-list"></div>
         <button type="button" class="btn btn-secondary btn-sm" id="add-reason-btn">
           + Add Trait
+        </button>
+      </fieldset>
+
+      <fieldset class="form-fieldset">
+        <legend>Love Coupons (Redeemable)</legend>
+        <div id="coupons-editor-list" class="dynamic-list"></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="add-coupon-btn">
+          + Add Love Coupon
         </button>
       </fieldset>
 

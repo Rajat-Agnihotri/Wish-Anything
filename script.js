@@ -54,6 +54,7 @@ const DEFAULT_CONFIG = {
   herName: 'My Favorite Person',
   hisName: 'Your Boyfriend',
   badge: 'A celebration in a link',
+  specialDate: '',
   heroSubtitle:
     'I made this little interactive card just for you. Ready for your surprise?',
   pickupLines: [
@@ -63,6 +64,12 @@ const DEFAULT_CONFIG = {
     'If beauty were time, you would be an eternity—happy birthday to my favorite person in the universe! 💖',
   ],
   reasons: ['Always there', 'Super loyal', 'True bestie', 'Kind heart', 'My favorite laugh'],
+  coupons: [
+    'One Long Hug Anytime 🫂',
+    'Movie Night (Your Pick) 🎬',
+    'Ice Cream Date on Me 🍦',
+    'Breakfast in Bed 🥞',
+  ],
   memories: [
     {
       title: 'Our First Adventure',
@@ -148,6 +155,10 @@ function sanitizeConfig(raw) {
     hisName:
       typeof raw.hisName === 'string' && raw.hisName.trim() ? raw.hisName.trim() : base.hisName,
     badge: typeof raw.badge === 'string' ? raw.badge.trim() : base.badge,
+    specialDate:
+      typeof raw.specialDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.specialDate)
+        ? raw.specialDate
+        : '',
     heroSubtitle:
       typeof raw.heroSubtitle === 'string' ? raw.heroSubtitle.trim() : base.heroSubtitle,
     pickupLines:
@@ -157,6 +168,9 @@ function sanitizeConfig(raw) {
     reasons: Array.isArray(raw.reasons)
       ? raw.reasons.map((r) => String(r).trim()).filter(Boolean)
       : base.reasons,
+    coupons: Array.isArray(raw.coupons)
+      ? raw.coupons.map((c) => String(c).trim()).filter(Boolean)
+      : base.coupons,
     memories: Array.isArray(raw.memories)
       ? raw.memories.map((m) => ({
           title: String(m?.title || 'Sweet Memory'),
@@ -293,6 +307,17 @@ function applyConfig(cfg) {
   document.getElementById('intro-mascot').textContent = cfg.mascot;
   document.getElementById('cake-mascot').textContent = cfg.mascot;
 
+  const counterEl = document.getElementById('love-counter');
+  if (cfg.specialDate) {
+    const start = new Date(`${cfg.specialDate}T00:00:00`);
+    const days = Math.max(0, Math.floor((Date.now() - start.getTime()) / 86400000));
+    counterEl.textContent = `${days.toLocaleString()} days of loving you ♥`;
+    counterEl.hidden = false;
+  } else {
+    counterEl.hidden = true;
+    counterEl.textContent = '';
+  }
+
   const cakeBtn = document.getElementById('candle-btn');
   cakeBtn.classList.remove('cake-strawberry', 'cake-chocolate', 'cake-galaxy');
   cakeBtn.classList.add(`cake-${cfg.cakeStyle}`);
@@ -338,6 +363,26 @@ function applyConfig(cfg) {
       button.append(photo, caption, date);
       button.addEventListener('click', () => openMemoryDialog(memory));
       return button;
+    })
+  );
+
+  const couponsSection = document.getElementById('coupons-section');
+  const couponsGrid = document.getElementById('coupons-grid');
+  couponsSection.hidden = cfg.coupons.length === 0;
+  couponsGrid.replaceChildren(
+    ...cfg.coupons.map((coupon) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'coupon-card';
+      btn.textContent = coupon;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.addEventListener('click', () => {
+        const claimed = btn.classList.toggle('is-claimed');
+        btn.setAttribute('aria-pressed', String(claimed));
+        btn.textContent = claimed ? `Redeemed ♥ (${coupon})` : coupon;
+        if (claimed) launchConfetti();
+      });
+      return btn;
     })
   );
 
@@ -555,6 +600,7 @@ const customizeDialog = document.getElementById('customize-dialog');
 const customizeForm = document.getElementById('customize-form');
 const pickupLinesEditorList = document.getElementById('pickup-lines-editor-list');
 const reasonsEditorList = document.getElementById('reasons-editor-list');
+const couponsEditorList = document.getElementById('coupons-editor-list');
 const memoriesEditorList = document.getElementById('memories-editor-list');
 const customizeStatus = document.getElementById('customize-status');
 
@@ -598,6 +644,28 @@ function createReasonEditorRow(value = '') {
   removeBtn.className = 'btn-remove';
   removeBtn.textContent = '✕';
   removeBtn.setAttribute('aria-label', 'Remove trait');
+  removeBtn.addEventListener('click', () => row.remove());
+
+  row.append(input, removeBtn);
+  return row;
+}
+
+function createCouponEditorRow(value = '') {
+  const row = document.createElement('div');
+  row.className = 'reason-editor-row';
+
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.name = 'couponItem';
+  input.value = value;
+  input.placeholder = 'e.g. Breakfast in bed 🥞';
+  input.setAttribute('aria-label', 'Love coupon');
+
+  const removeBtn = document.createElement('button');
+  removeBtn.type = 'button';
+  removeBtn.className = 'btn-remove';
+  removeBtn.textContent = '✕';
+  removeBtn.setAttribute('aria-label', 'Remove coupon');
   removeBtn.addEventListener('click', () => row.remove());
 
   row.append(input, removeBtn);
@@ -761,6 +829,7 @@ function openCustomizeDialog() {
   document.getElementById('input-his-name').value = activeConfig.hisName;
   document.getElementById('input-badge').value = activeConfig.badge;
   document.getElementById('input-passcode').value = activeConfig.passcode;
+  document.getElementById('input-special-date').value = activeConfig.specialDate;
   document.getElementById('input-hero-subtitle').value = activeConfig.heroSubtitle;
   document.getElementById('input-letter').value = activeConfig.letterParagraphs.join('\n\n');
   document.getElementById('input-wish-text').value = activeConfig.wishGrantedText;
@@ -769,6 +838,7 @@ function openCustomizeDialog() {
     ...activeConfig.pickupLines.map((line) => createPickupLineEditorRow(line))
   );
   reasonsEditorList.replaceChildren(...activeConfig.reasons.map((r) => createReasonEditorRow(r)));
+  couponsEditorList.replaceChildren(...activeConfig.coupons.map((c) => createCouponEditorRow(c)));
   memoriesEditorList.replaceChildren(
     ...activeConfig.memories.map((m, idx) => createMemoryEditorCard(m, idx))
   );
@@ -804,6 +874,10 @@ function readConfigFromForm() {
     .map((el) => el.value.trim())
     .filter(Boolean);
 
+  const coupons = Array.from(couponsEditorList.querySelectorAll('input[name="couponItem"]'))
+    .map((el) => el.value.trim())
+    .filter(Boolean);
+
   return sanitizeConfig({
     theme: selectedTheme,
     mascot: document.getElementById('input-mascot').value,
@@ -812,9 +886,11 @@ function readConfigFromForm() {
     herName: document.getElementById('input-her-name').value,
     hisName: document.getElementById('input-his-name').value,
     badge: document.getElementById('input-badge').value,
+    specialDate: document.getElementById('input-special-date').value,
     heroSubtitle: document.getElementById('input-hero-subtitle').value,
     pickupLines,
     reasons,
+    coupons,
     memories,
     letterParagraphs,
     wishGrantedText: document.getElementById('input-wish-text').value,
@@ -838,6 +914,79 @@ document.getElementById('add-reason-btn').addEventListener('click', () => {
   const row = createReasonEditorRow('');
   reasonsEditorList.appendChild(row);
   row.querySelector('input').focus();
+});
+
+document.getElementById('add-coupon-btn').addEventListener('click', () => {
+  const row = createCouponEditorRow('');
+  couponsEditorList.appendChild(row);
+  row.querySelector('input').focus();
+});
+
+// Send a Kiss Back
+let kissCount = 0;
+document.getElementById('send-kiss-btn').addEventListener('click', () => {
+  kissCount += 1;
+  document.getElementById('kiss-status').textContent =
+    kissCount === 1
+      ? `Kiss delivered to ${activeConfig.hisName}! 💋`
+      : `${kissCount} kisses delivered to ${activeConfig.hisName}! 💖`;
+  launchConfetti();
+});
+
+// Gentle Web Audio Music-Box Birthday Melody
+let audioCtx = null;
+let musicTimer = null;
+let isMusicPlaying = false;
+
+const MELODY_NOTES = [
+  [261.63, 0.35], [261.63, 0.35], [293.66, 0.65], [261.63, 0.65], [349.23, 0.65], [329.63, 1.1],
+  [261.63, 0.35], [261.63, 0.35], [293.66, 0.65], [261.63, 0.65], [392.0, 0.65], [349.23, 1.1],
+  [261.63, 0.35], [261.63, 0.35], [523.25, 0.65], [440.0, 0.65], [349.23, 0.65], [329.63, 0.65], [293.66, 1.0],
+  [466.16, 0.35], [466.16, 0.35], [440.0, 0.65], [349.23, 0.65], [392.0, 0.65], [349.23, 1.2],
+];
+
+function playNote(freq, duration) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+  const now = audioCtx.currentTime;
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(0.06, now + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.05);
+}
+
+function scheduleMelody(step = 0) {
+  if (!isMusicPlaying) return;
+  const [freq, dur] = MELODY_NOTES[step % MELODY_NOTES.length];
+  playNote(freq, dur);
+  musicTimer = setTimeout(() => scheduleMelody(step + 1), dur * 1000);
+}
+
+const musicToggleBtn = document.getElementById('music-toggle-btn');
+musicToggleBtn.addEventListener('click', () => {
+  isMusicPlaying = !isMusicPlaying;
+  musicToggleBtn.setAttribute('aria-pressed', String(isMusicPlaying));
+  musicToggleBtn.textContent = isMusicPlaying ? '🎵 Music: On' : '🎵 Music: Off';
+
+  if (isMusicPlaying) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx && AudioContextClass) {
+      audioCtx = new AudioContextClass();
+    }
+    if (audioCtx?.state === 'suspended') {
+      audioCtx.resume();
+    }
+    scheduleMelody(0);
+  } else if (musicTimer) {
+    clearTimeout(musicTimer);
+    musicTimer = null;
+  }
 });
 
 document.getElementById('add-memory-btn').addEventListener('click', () => {

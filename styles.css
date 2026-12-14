@@ -66,9 +66,11 @@ body {
   pointer-events: none;
 }
 
+.top-bar-left,
 .top-bar-right {
   display: flex;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.45rem;
 }
 
 .pill-btn {
@@ -292,6 +294,21 @@ body {
   font-size: 3.4rem;
   line-height: 1;
   margin-block: 0.4rem;
+}
+
+.love-counter {
+  margin: 0;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background-color: var(--card-surface);
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--accent-deep);
+}
+
+.love-counter[hidden] {
+  display: none;
 }
 
 .intro-actions {
@@ -835,6 +852,73 @@ body {
   color: #6e565c;
 }
 
+/* Love Coupons */
+.coupons-section {
+  margin-top: 0.35rem;
+}
+
+.coupons-heading {
+  margin: 0 0 0.55rem;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+}
+
+.coupons-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+}
+
+.coupon-card {
+  position: relative;
+  padding: 0.7rem 0.65rem;
+  border-radius: 12px;
+  border: 1.5px dashed var(--accent);
+  background-color: var(--card-surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.coupon-card:hover {
+  transform: translateY(-2px);
+}
+
+.coupon-card:focus-visible {
+  outline: 3px solid var(--accent-deep);
+  outline-offset: 2px;
+}
+
+.coupon-card.is-claimed {
+  border-style: solid;
+  background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+  color: #fff;
+}
+
+.kiss-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.kiss-status {
+  margin: 0;
+  min-height: 1.25rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent-deep);
+}
+
 /* Stage 5: Letter */
 .letter-card {
   position: relative;
@@ -1118,6 +1202,7 @@ dialog::backdrop {
 
 .customize-form input[type='text'],
 .customize-form input[type='url'],
+.customize-form input[type='date'],
 .customize-form textarea,
 .customize-form select {
   font: inherit;
