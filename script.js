@@ -55,6 +55,7 @@ const DEFAULT_CONFIG = {
   hisName: 'Your Boyfriend',
   badge: 'A celebration in a link',
   specialDate: '',
+  balloonCount: 4,
   heroSubtitle:
     'I made this little interactive card just for you. Ready for your surprise?',
   pickupLines: [
@@ -159,6 +160,12 @@ function sanitizeConfig(raw) {
       typeof raw.specialDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.specialDate)
         ? raw.specialDate
         : '',
+    balloonCount:
+      Number.isInteger(Number(raw.balloonCount)) &&
+      Number(raw.balloonCount) >= 1 &&
+      Number(raw.balloonCount) <= 10
+        ? Number(raw.balloonCount)
+        : base.balloonCount,
     heroSubtitle:
       typeof raw.heroSubtitle === 'string' ? raw.heroSubtitle.trim() : base.heroSubtitle,
     pickupLines:
@@ -413,6 +420,8 @@ function applyConfig(cfg) {
       return p;
     })
   );
+
+  setupBalloons();
 }
 
 // ============================================================
@@ -443,7 +452,7 @@ document.getElementById('tap-to-open-btn').addEventListener('click', () => {
 function setupBalloons() {
   const palette = ['#90dbf4', '#ff8fab', '#95d5b2', '#cdb4db', '#ffd166', '#ffadad'];
   const lines = activeConfig.pickupLines;
-  const totalBalloons = Math.max(4, lines.length);
+  const totalBalloons = activeConfig.balloonCount;
   const heading = document.getElementById('balloons-heading');
   const grid = document.getElementById('balloons-grid');
   const status = document.getElementById('balloon-status');
@@ -891,6 +900,7 @@ function openCustomizeDialog() {
   document.getElementById('input-badge').value = activeConfig.badge;
   document.getElementById('input-passcode').value = activeConfig.passcode;
   document.getElementById('input-special-date').value = activeConfig.specialDate;
+  document.getElementById('input-balloon-count').value = String(activeConfig.balloonCount);
   document.getElementById('input-hero-subtitle').value = activeConfig.heroSubtitle;
   document.getElementById('input-letter').value = activeConfig.letterParagraphs.join('\n\n');
   document.getElementById('input-wish-text').value = activeConfig.wishGrantedText;
@@ -948,6 +958,7 @@ function readConfigFromForm() {
     hisName: document.getElementById('input-his-name').value,
     badge: document.getElementById('input-badge').value,
     specialDate: document.getElementById('input-special-date').value,
+    balloonCount: Number(document.getElementById('input-balloon-count').value),
     heroSubtitle: document.getElementById('input-hero-subtitle').value,
     pickupLines,
     reasons,
