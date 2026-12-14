@@ -226,9 +226,18 @@ const STAGE_IDS = [
   'stage-letter',
 ];
 
+const cardBottomNav = document.getElementById('card-bottom-nav');
 const stageDots = document.getElementById('stage-dots');
+const skipStageBtn = document.getElementById('skip-stage-btn');
+const FLOW_STAGES = ['stage-intro', 'stage-balloons', 'stage-cake', 'stage-memories', 'stage-letter'];
+let currentStageId = 'stage-intro';
 
 function showStage(stageId) {
+  currentStageId = stageId;
+  if (stageId === 'stage-balloons' && document.getElementById('balloons-grid').children.length === 0) {
+    setupBalloons();
+  }
+
   for (const id of STAGE_IDS) {
     const el = document.getElementById(id);
     const active = id === stageId;
@@ -240,11 +249,21 @@ function showStage(stageId) {
     }
   }
 
-  stageDots.hidden = stageId === 'stage-lock';
+  cardBottomNav.hidden = stageId === 'stage-lock';
+  skipStageBtn.hidden = stageId === 'stage-lock' || stageId === 'stage-letter';
+
   for (const dot of stageDots.querySelectorAll('.dot')) {
     dot.classList.toggle('is-current', dot.dataset.stage === stageId);
   }
 }
+
+skipStageBtn.addEventListener('click', () => {
+  if (!isUnlocked) return;
+  const idx = FLOW_STAGES.indexOf(currentStageId);
+  if (idx >= 0 && idx < FLOW_STAGES.length - 1) {
+    showStage(FLOW_STAGES[idx + 1]);
+  }
+});
 
 for (const dot of stageDots.querySelectorAll('.dot')) {
   dot.addEventListener('click', () => {

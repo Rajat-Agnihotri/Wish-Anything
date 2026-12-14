@@ -232,14 +232,19 @@
         </div>
       </section>
 
-      <!-- Stage Progress Dots -->
-      <nav class="stage-dots" id="stage-dots" aria-label="Card progress">
-        <button type="button" class="dot is-current" data-stage="stage-intro" aria-label="Step 1: Greeting"></button>
-        <button type="button" class="dot" data-stage="stage-balloons" aria-label="Step 2: Balloons"></button>
-        <button type="button" class="dot" data-stage="stage-cake" aria-label="Step 3: Cake"></button>
-        <button type="button" class="dot" data-stage="stage-memories" aria-label="Step 4: Memories"></button>
-        <button type="button" class="dot" data-stage="stage-letter" aria-label="Step 5: Letter"></button>
-      </nav>
+      <!-- Stage Progress Dots & Skip -->
+      <div class="card-bottom-nav" id="card-bottom-nav">
+        <nav class="stage-dots" id="stage-dots" aria-label="Card progress">
+          <button type="button" class="dot is-current" data-stage="stage-intro" aria-label="Step 1: Greeting"></button>
+          <button type="button" class="dot" data-stage="stage-balloons" aria-label="Step 2: Balloons"></button>
+          <button type="button" class="dot" data-stage="stage-cake" aria-label="Step 3: Cake"></button>
+          <button type="button" class="dot" data-stage="stage-memories" aria-label="Step 4: Memories"></button>
+          <button type="button" class="dot" data-stage="stage-letter" aria-label="Step 5: Letter"></button>
+        </nav>
+        <button type="button" class="skip-btn" id="skip-stage-btn" aria-label="Skip to next page">
+          Skip →
+        </button>
+      </div>
     </div>
   </main>
 
