@@ -99,29 +99,27 @@ body {
   outline-offset: 2px;
 }
 
-/* Mobile-First Card Viewport */
+/* Full-Screen Card Viewport */
 .card-viewport {
   flex: 1;
-  display: grid;
-  place-items: center;
-  padding: 4rem 1rem 1.5rem;
+  display: flex;
+  width: 100%;
+  min-height: 100dvh;
+  padding: 0;
 }
 
 .card-frame {
   position: relative;
-  width: min(460px, 100%);
-  min-height: min(760px, calc(100dvh - 5.5rem));
+  width: 100%;
+  min-height: 100dvh;
   background: var(--card-bg);
-  border-radius: 30px;
-  box-shadow:
-    var(--shadow),
-    0 0 0 1px rgba(255, 255, 255, 0.45) inset;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  overflow: hidden;
+  border-radius: 0;
+  border: none;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 2rem 1.5rem 1.25rem;
+  padding: 4.5rem clamp(1.25rem, 5vw, 3rem) 1.5rem;
 }
 
 .card-frame::before {
@@ -238,10 +236,13 @@ body {
 
 .stage-inner {
   flex: 1;
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.85rem;
+  gap: 0.95rem;
 }
 
 .center-stage {
@@ -892,8 +893,8 @@ body {
 
 .polaroid-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.95rem;
 }
 
 .polaroid-card {
@@ -967,8 +968,8 @@ body {
 
 .coupons-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.65rem;
 }
 
 .coupon-card {
