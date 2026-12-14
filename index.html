@@ -428,11 +428,15 @@
         </div>
         <div class="photo-upload-row">
           <label for="input-music-file" class="file-upload-label">Or upload audio file</label>
-          <input type="file" id="input-music-file" accept="audio/*" hidden>
+          <input type="file" id="input-music-file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac" hidden>
           <button type="button" class="btn btn-ghost btn-sm" id="clear-music-btn">
             Use Built-in Melody
           </button>
         </div>
+        <p id="music-file-status" class="music-file-status" aria-live="polite">
+          Currently using: Built-in Birthday Melody
+        </p>
+        <audio id="music-preview-player" class="music-preview-player" controls hidden></audio>
       </fieldset>
 
       <fieldset class="form-fieldset">

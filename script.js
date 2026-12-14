@@ -905,6 +905,7 @@ function openCustomizeDialog() {
   document.getElementById('input-special-date').value = activeConfig.specialDate;
   document.getElementById('input-balloon-count').value = String(activeConfig.balloonCount);
   document.getElementById('input-music-url').value = activeConfig.musicUrl;
+  updateMusicPreview(activeConfig.musicUrl);
   document.getElementById('input-hero-subtitle').value = activeConfig.heroSubtitle;
   document.getElementById('input-letter').value = activeConfig.letterParagraphs.join('\n\n');
   document.getElementById('input-wish-text').value = activeConfig.wishGrantedText;
@@ -1105,19 +1106,51 @@ musicToggleBtn.addEventListener('click', () => {
   }
 });
 
+const musicFileStatus = document.getElementById('music-file-status');
+const musicPreviewPlayer = document.getElementById('music-preview-player');
+
+function updateMusicPreview(url, fileName = '') {
+  const cleanUrl = (url || '').trim();
+  if (!cleanUrl) {
+    musicFileStatus.textContent = 'Currently using: Built-in Birthday Melody';
+    musicPreviewPlayer.hidden = true;
+    musicPreviewPlayer.removeAttribute('src');
+    musicPreviewPlayer.load();
+    return;
+  }
+
+  if (fileName) {
+    musicFileStatus.textContent = `Uploaded: ${fileName} (saves in this browser)`;
+  } else if (cleanUrl.startsWith('data:')) {
+    musicFileStatus.textContent = 'Using: Uploaded audio file (saved in this browser)';
+  } else {
+    musicFileStatus.textContent = 'Using: Custom song URL';
+  }
+  musicPreviewPlayer.src = cleanUrl;
+  musicPreviewPlayer.hidden = false;
+}
+
+document.getElementById('input-music-url').addEventListener('input', (e) => {
+  updateMusicPreview(e.target.value);
+});
+
 document.getElementById('input-music-file').addEventListener('change', (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   if (file.size > 4 * 1024 * 1024) {
-    customizeStatus.textContent = 'Please choose an audio file under 4 MB (or use a Song URL).';
+    musicFileStatus.textContent = 'Audio file must be under 4 MB (or use a Song URL).';
+    customizeStatus.textContent = 'Audio file must be under 4 MB.';
     return;
   }
   const reader = new FileReader();
   reader.onload = () => {
-    document.getElementById('input-music-url').value = String(reader.result || '');
-    customizeStatus.textContent = 'Audio attached! (Local uploads save in this browser.)';
+    const dataUrl = String(reader.result || '');
+    document.getElementById('input-music-url').value = dataUrl;
+    updateMusicPreview(dataUrl, file.name);
+    customizeStatus.textContent = `Audio "${file.name}" attached! Click Save & Preview to apply.`;
   };
   reader.onerror = () => {
+    musicFileStatus.textContent = 'Could not read that audio file.';
     customizeStatus.textContent = 'Could not read that audio file.';
   };
   reader.readAsDataURL(file);
@@ -1126,6 +1159,7 @@ document.getElementById('input-music-file').addEventListener('change', (e) => {
 document.getElementById('clear-music-btn').addEventListener('click', () => {
   document.getElementById('input-music-url').value = '';
   document.getElementById('input-music-file').value = '';
+  updateMusicPreview('');
   customizeStatus.textContent = 'Switched back to built-in birthday melody.';
 });
 
