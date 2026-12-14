@@ -1,39 +1,32 @@
-# Wish-Anything 🎂✨
+# Wish-Anything
 
-A mobile-first, interactive digital birthday card website that **anyone can customize directly in the browser** and share as a personalized link—no backend or build step required.
+An interactive, full-screen digital birthday card you can customize directly in the browser and share as a link. Built with plain HTML, CSS, and JavaScript—no build tools or backend needed.
 
-## ✨ Features
+## What's Inside
 
-- **Optional 4-Digit Passcode Lock** — Gate the surprise behind a secret PIN.
-- **Floating Hearts & Twinkling Stars Intro** — Personalized greeting with a mascot companion, a **How it works** guide, and a **Make Your Own ✏️** button right on the first screen.
-- **Pop All 4 Balloons Mini-Game** — Interactive pastel balloons with pop-burst animations and confetti.
-- **Interactive Birthday Cake** — Blow out the candle, watch your mascot cheer, and cut a slice of cake (with **Strawberry Princess**, **Chocolate Fantasy**, or **Galaxy Classic** styles).
-- **Bond Traits & Polaroid Memories** — Highlight favorite traits and tap any Polaroid card to open its full story in an accessible modal.
-- **Personal Birthday Letter** — Multi-paragraph stationery letter with a pulsing heart seal and replay option.
-- **100% Dynamic In-Browser Customizer (`✏️ Customize`)** — Edit themes (**Cute & Sweet**, **Sky Lanterns**, **Lavender**, **Midnight**), names, passcode, mascot, cake flavor, traits, photo memories (via URL or local upload), and letter.
-- **Zero-Backend Shareable Links** — Encodes the customized card into the URL hash (`#c=...`) and saves drafts in `localStorage`.
-- **Accessible & Motion-Safe** — Built with native `<dialog>`, keyboard focus management, `prefers-reduced-motion` support, and a **Pause motion** toggle.
+- **Passcode Lock (optional)**: Gate the card behind a 4-digit PIN.
+- **Greeting & Days Together**: Custom welcome screen with a mascot, background hearts/stars, and an optional anniversary/milestone day counter.
+- **Balloon Popping**: Pop balloons one by one to reveal custom pickup lines.
+- **Birthday Cake**: Blow out the candle, cut the cake, and pick from three cake styles.
+- **Memories & Love Coupons**: Polaroid photo cards (with a detail modal), bond traits, and tap-to-redeem love coupons.
+- **Wax-Sealed Letter**: Break the seal to open the envelope, read the letter, and send a kiss back.
+- **Background Music**: Toggleable Web Audio birthday melody.
+- **Live Customizer**: Click **Customize** (or **Make Your Own**) to change themes, names, counts, photos, and text, then copy a shareable `#c=...` link.
 
-## 🚀 Quick Start
+## Running Locally
 
-1. Clone or download this repository.
-2. Open `index.html` directly in any modern browser, or serve the folder locally:
-   ```bash
-   npx serve .
-   ```
-3. Click **Make Your Own ✏️** (or **Customize**) to personalize the card and click **Copy Shareable Link** to send it to someone special.
+Open `index.html` in any browser, or run a local static server:
 
-## 📁 Project Structure
+```bash
+npx serve .
+```
+
+## Files
 
 ```text
 Wish-Anything/
-├── index.html   # Semantic multi-stage card & accessible customizer dialog
-├── styles.css   # Themes, animations, Polaroid grid, and responsive layout
-├── script.js    # Stage flow, confetti canvas, URL/localStorage state, and customizer
-└── README.md    # Project documentation
+├── index.html
+├── styles.css
+├── script.js
+└── README.md
 ```
-
-## 🛠️ Tech Stack
-
-- Vanilla HTML5, CSS3 (custom properties, `@starting-style`, native `<dialog>`), and ES6+ JavaScript
-- Google Fonts (`Playfair Display`, `Caveat`, `Plus Jakarta Sans`)

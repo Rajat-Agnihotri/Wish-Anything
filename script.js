@@ -1,6 +1,4 @@
-// ============================================================
-// DEFAULT CONFIGURATION & THEMES
-// ============================================================
+// Default configuration and themes
 const STORAGE_KEY = 'birthday_card_config_v2';
 
 const THEMES = {
@@ -113,9 +111,7 @@ const DEFAULT_CONFIG = {
   wishGrantedText: 'Your wish is locked in! Now cut a slice of your cake! ✨',
 };
 
-// ============================================================
-// STATE, URL HASH & STORAGE
-// ============================================================
+// State, URL hash, and storage helpers
 function cloneDefault() {
   return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
 }
@@ -221,9 +217,7 @@ let activeConfig = loadInitialConfig();
 let isUnlocked = !activeConfig.passcode;
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ============================================================
-// STAGE NAVIGATION
-// ============================================================
+// Stage navigation
 const STAGE_IDS = [
   'stage-lock',
   'stage-intro',
@@ -279,9 +273,7 @@ for (const dot of stageDots.querySelectorAll('.dot')) {
   });
 }
 
-// ============================================================
-// RENDERING & FLOATING HEARTS
-// ============================================================
+// Rendering and floating background elements
 function buildFloatingHearts() {
   const container = document.getElementById('floating-hearts');
   const hearts = ['♥', '♡', '❤', '✦'];
@@ -424,9 +416,7 @@ function applyConfig(cfg) {
   setupBalloons();
 }
 
-// ============================================================
-// INTERACTIVE STAGES (LOCK, BALLOONS, CAKE)
-// ============================================================
+// Interactive stages (lock, balloons, cake, envelope)
 document.getElementById('passcode-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const input = document.getElementById('passcode-input');
@@ -623,9 +613,7 @@ motionToggleBtn.addEventListener('click', () => {
   );
 });
 
-// ============================================================
-// NATIVE <dialog> LIGHT-DISMISS & MEMORY MODAL
-// ============================================================
+// Dialog light-dismiss and memory modal
 function setupLightDismissFallback(dialog) {
   if (!('closedBy' in HTMLDialogElement.prototype)) {
     const outside = (e) => {
@@ -663,9 +651,7 @@ function openMemoryDialog(memory) {
   memoryDialog.showModal();
 }
 
-// ============================================================
-// DYNAMIC CUSTOMIZER MODAL
-// ============================================================
+// Dynamic customizer modal
 const customizeDialog = document.getElementById('customize-dialog');
 const customizeForm = document.getElementById('customize-form');
 const pickupLinesEditorList = document.getElementById('pickup-lines-editor-list');
@@ -1146,9 +1132,7 @@ document.getElementById('reset-defaults-btn').addEventListener('click', () => {
   customizeStatus.textContent = 'Reset to default template.';
 });
 
-// ============================================================
-// CONFETTI CANVAS
-// ============================================================
+// Confetti canvas
 const confettiCanvas = document.getElementById('confetti-canvas');
 const ctx = confettiCanvas.getContext('2d');
 let particles = [];
@@ -1210,9 +1194,7 @@ function animateConfetti() {
   }
 }
 
-// ============================================================
-// INIT
-// ============================================================
+// Initialize app
 buildFloatingHearts();
 applyConfig(activeConfig);
 showStage(activeConfig.passcode ? 'stage-lock' : 'stage-intro');
