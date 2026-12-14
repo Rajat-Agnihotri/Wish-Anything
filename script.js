@@ -447,17 +447,16 @@ function setupBalloons() {
   const heading = document.getElementById('balloons-heading');
   const grid = document.getElementById('balloons-grid');
   const status = document.getElementById('balloon-status');
-  const pickupEl = document.getElementById('balloon-pickup-line');
   const nextBtn = document.getElementById('balloons-next-btn');
 
   let poppedCount = 0;
   heading.textContent = `Pop All ${totalBalloons} Balloons!`;
   status.textContent = `Tap each balloon to pop it (0 / ${totalBalloons} popped)`;
-  pickupEl.hidden = true;
-  pickupEl.textContent = '';
+  grid.replaceChildren();
   nextBtn.hidden = true;
 
-  const balloons = Array.from({ length: totalBalloons }, (_, idx) => {
+  function spawnBalloon(idx) {
+    if (idx >= totalBalloons) return;
     const color = palette[idx % palette.length];
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -467,6 +466,7 @@ function setupBalloons() {
     const body = document.createElement('span');
     body.className = 'balloon-body';
     body.style.setProperty('--balloon-color', color);
+    body.textContent = `Tap to pop ✨ #${idx + 1}`;
 
     const str = document.createElement('span');
     str.className = 'balloon-string';
@@ -477,16 +477,23 @@ function setupBalloons() {
       if (btn.classList.contains('is-popped')) return;
       btn.classList.add('is-popped');
       btn.disabled = true;
-      body.textContent = '✨';
+
+      const icon = document.createElement('span');
+      icon.className = 'balloon-pop-icon';
+      icon.textContent = '✨';
+      icon.setAttribute('aria-hidden', 'true');
+
+      const lineSpan = document.createElement('span');
+      lineSpan.className = 'balloon-line-text';
+      lineSpan.textContent =
+        lines.length > 0 ? `"${lines[idx % lines.length]}"` : 'Happy Birthday! 💖';
+
+      body.replaceChildren(icon, lineSpan);
       poppedCount += 1;
       status.textContent = `Tap each balloon to pop it (${poppedCount} / ${totalBalloons} popped)`;
 
-      if (lines.length > 0) {
-        pickupEl.textContent = `"${lines[(poppedCount - 1) % lines.length]}"`;
-        pickupEl.hidden = false;
-        pickupEl.classList.remove('is-pop-in');
-        void pickupEl.offsetWidth;
-        pickupEl.classList.add('is-pop-in');
+      if (idx + 1 < totalBalloons) {
+        setTimeout(() => spawnBalloon(idx + 1), prefersReducedMotion ? 0 : 260);
       }
 
       if (poppedCount === totalBalloons) {
@@ -495,10 +502,11 @@ function setupBalloons() {
         launchConfetti();
       }
     });
-    return btn;
-  });
 
-  grid.replaceChildren(...balloons);
+    grid.appendChild(btn);
+  }
+
+  spawnBalloon(0);
 }
 
 document.getElementById('balloons-next-btn').addEventListener('click', () => {
