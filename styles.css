@@ -1001,7 +1001,139 @@ body {
   color: var(--accent-deep);
 }
 
-/* Stage 5: Letter */
+/* Stage 5: Envelope & Letter */
+.envelope-stage {
+  display: grid;
+  place-items: center;
+  padding-block: 2rem;
+}
+
+.envelope-stage[hidden] {
+  display: none;
+}
+
+.envelope-btn {
+  position: relative;
+  width: min(300px, 100%);
+  height: 200px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  perspective: 900px;
+  transition: transform 0.25s ease;
+}
+
+.envelope-btn:hover {
+  transform: translateY(-4px) scale(1.02);
+}
+
+.envelope-btn:focus-visible {
+  outline: 3px solid var(--accent-deep);
+  outline-offset: 6px;
+  border-radius: 18px;
+}
+
+.envelope-body {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: linear-gradient(165deg, #fff 0%, #ffeef4 100%);
+  border: 2px solid var(--border);
+  box-shadow: 0 20px 44px rgba(74, 28, 40, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 1.35rem;
+  gap: 0.75rem;
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 112px;
+  z-index: 2;
+  background: linear-gradient(180deg, #f9d8e4 0%, #f3c1d3 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wax-seal {
+  position: relative;
+  z-index: 3;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 30% 30%, #e04d7c, var(--accent-deep));
+  color: #fff;
+  font-size: 1.4rem;
+  box-shadow: 0 8px 20px rgba(150, 33, 72, 0.42);
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wax-seal {
+    animation: heartbeat 1.8s ease-in-out infinite;
+  }
+}
+
+.envelope-label {
+  font-family: var(--font-script);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--accent-deep);
+}
+
+.envelope-btn.is-opening .envelope-flap {
+  transform: rotateX(175deg);
+}
+
+.envelope-btn.is-opening .wax-seal {
+  transform: scale(1.35);
+  opacity: 0;
+}
+
+.letter-reveal-wrap[hidden] {
+  display: none;
+}
+
+.letter-reveal-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter-reveal-wrap.is-revealed .letter-card {
+    animation: stage-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .letter-reveal-wrap.is-revealed .letter-body p {
+    animation: letter-line-in 0.55s ease both;
+  }
+  .letter-reveal-wrap.is-revealed .letter-body p:nth-child(1) { animation-delay: 0.12s; }
+  .letter-reveal-wrap.is-revealed .letter-body p:nth-child(2) { animation-delay: 0.28s; }
+  .letter-reveal-wrap.is-revealed .letter-body p:nth-child(3) { animation-delay: 0.44s; }
+  .letter-reveal-wrap.is-revealed .letter-body p:nth-child(4) { animation-delay: 0.6s; }
+}
+
+@keyframes letter-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .letter-card {
   position: relative;
   background-color: var(--card-surface);

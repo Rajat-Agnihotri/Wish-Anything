@@ -204,32 +204,51 @@
       <!-- STAGE 5: Final Personal Letter -->
       <section class="stage" id="stage-letter" aria-labelledby="letter-heading" hidden>
         <div class="stage-inner">
-          <article class="letter-card">
-            <div class="letter-seal" aria-hidden="true">♥</div>
-            <h2 id="letter-heading" class="stage-title-script">For You, Always</h2>
-            <div class="letter-body" id="letter-body">
-              <!-- Populated by script.js -->
-            </div>
-            <p class="letter-signoff">
-              With all my love,<br>
-              <span class="signature" id="his-name">Your Boyfriend</span>
-            </p>
-          </article>
-
-          <div class="kiss-wrap">
-            <button type="button" class="btn btn-primary" id="send-kiss-btn">
-              Send a Kiss Back 💋
+          <!-- Interactive Wax-Sealed Envelope -->
+          <div class="envelope-stage" id="envelope-stage">
+            <button
+              type="button"
+              class="envelope-btn"
+              id="open-envelope-btn"
+              aria-expanded="false"
+              aria-controls="letter-reveal-wrap"
+            >
+              <span class="envelope-flap" aria-hidden="true"></span>
+              <span class="envelope-body" aria-hidden="true">
+                <span class="wax-seal">♥</span>
+                <span class="envelope-label">Tap to break the seal</span>
+              </span>
             </button>
-            <p class="kiss-status" id="kiss-status" aria-live="polite"></p>
           </div>
 
-          <div class="stage-footer-nav">
-            <button type="button" class="btn btn-secondary" id="replay-btn">
-              Replay Card ↺
-            </button>
-            <button type="button" class="btn btn-primary" id="letter-customize-btn">
-              Make Your Own ✨
-            </button>
+          <div class="letter-reveal-wrap" id="letter-reveal-wrap" hidden>
+            <article class="letter-card">
+              <div class="letter-seal" aria-hidden="true">♥</div>
+              <h2 id="letter-heading" class="stage-title-script">For You, Always</h2>
+              <div class="letter-body" id="letter-body">
+                <!-- Populated by script.js -->
+              </div>
+              <p class="letter-signoff">
+                With all my love,<br>
+                <span class="signature" id="his-name">Your Boyfriend</span>
+              </p>
+            </article>
+
+            <div class="kiss-wrap">
+              <button type="button" class="btn btn-primary" id="send-kiss-btn">
+                Send a Kiss Back 💋
+              </button>
+              <p class="kiss-status" id="kiss-status" aria-live="polite"></p>
+            </div>
+
+            <div class="stage-footer-nav">
+              <button type="button" class="btn btn-secondary" id="replay-btn">
+                Replay Card ↺
+              </button>
+              <button type="button" class="btn btn-primary" id="letter-customize-btn">
+                Make Your Own ✨
+              </button>
+            </div>
           </div>
         </div>
       </section>

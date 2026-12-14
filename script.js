@@ -551,6 +551,33 @@ document.getElementById('memories-next-btn').addEventListener('click', () => {
   showStage('stage-letter');
 });
 
+const envelopeStage = document.getElementById('envelope-stage');
+const openEnvelopeBtn = document.getElementById('open-envelope-btn');
+const letterRevealWrap = document.getElementById('letter-reveal-wrap');
+
+function resetEnvelope() {
+  openEnvelopeBtn.classList.remove('is-opening');
+  openEnvelopeBtn.setAttribute('aria-expanded', 'false');
+  envelopeStage.hidden = false;
+  letterRevealWrap.hidden = true;
+  letterRevealWrap.classList.remove('is-revealed');
+}
+
+openEnvelopeBtn.addEventListener('click', () => {
+  if (openEnvelopeBtn.classList.contains('is-opening')) return;
+  openEnvelopeBtn.classList.add('is-opening');
+  openEnvelopeBtn.setAttribute('aria-expanded', 'true');
+  launchConfetti();
+
+  const delay = prefersReducedMotion ? 0 : 480;
+  setTimeout(() => {
+    envelopeStage.hidden = true;
+    letterRevealWrap.hidden = false;
+    void letterRevealWrap.offsetWidth;
+    letterRevealWrap.classList.add('is-revealed');
+  }, delay);
+});
+
 document.getElementById('replay-btn').addEventListener('click', () => {
   candleFlame.classList.remove('is-out');
   candleBtn.classList.remove('is-cut');
@@ -558,6 +585,7 @@ document.getElementById('replay-btn').addEventListener('click', () => {
   wishMessage.textContent = '';
   cutCakeBtn.hidden = true;
   cakeNextBtn.hidden = true;
+  resetEnvelope();
   showStage('stage-intro');
 });
 
