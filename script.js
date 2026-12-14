@@ -54,6 +54,7 @@ const DEFAULT_CONFIG = {
   badge: 'A celebration in a link',
   specialDate: '',
   balloonCount: 4,
+  musicUrl: '',
   heroSubtitle:
     'I made this little interactive card just for you. Ready for your surprise?',
   pickupLines: [
@@ -162,6 +163,7 @@ function sanitizeConfig(raw) {
       Number(raw.balloonCount) <= 10
         ? Number(raw.balloonCount)
         : base.balloonCount,
+    musicUrl: typeof raw.musicUrl === 'string' ? raw.musicUrl.trim() : '',
     heroSubtitle:
       typeof raw.heroSubtitle === 'string' ? raw.heroSubtitle.trim() : base.heroSubtitle,
     pickupLines:
@@ -902,6 +904,7 @@ function openCustomizeDialog() {
   document.getElementById('input-passcode').value = activeConfig.passcode;
   document.getElementById('input-special-date').value = activeConfig.specialDate;
   document.getElementById('input-balloon-count').value = String(activeConfig.balloonCount);
+  document.getElementById('input-music-url').value = activeConfig.musicUrl;
   document.getElementById('input-hero-subtitle').value = activeConfig.heroSubtitle;
   document.getElementById('input-letter').value = activeConfig.letterParagraphs.join('\n\n');
   document.getElementById('input-wish-text').value = activeConfig.wishGrantedText;
@@ -961,6 +964,7 @@ function readConfigFromForm() {
     badge: document.getElementById('input-badge').value,
     specialDate: document.getElementById('input-special-date').value,
     balloonCount: Number(document.getElementById('input-balloon-count').value),
+    musicUrl: document.getElementById('input-music-url').value.trim(),
     heroSubtitle: document.getElementById('input-hero-subtitle').value,
     pickupLines,
     reasons,
@@ -1015,9 +1019,10 @@ document.getElementById('send-kiss-btn').addEventListener('click', () => {
   launchConfetti();
 });
 
-// Gentle Web Audio Music-Box Birthday Melody
+// Dynamic Music Player (Custom Audio URL/File or Built-in Web Audio Melody)
 let audioCtx = null;
 let musicTimer = null;
+let customAudio = null;
 let isMusicPlaying = false;
 
 const MELODY_NOTES = [
@@ -1050,6 +1055,43 @@ function scheduleMelody(step = 0) {
   musicTimer = setTimeout(() => scheduleMelody(step + 1), dur * 1000);
 }
 
+function startBuiltinMelody() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!audioCtx && AudioContextClass) {
+    audioCtx = new AudioContextClass();
+  }
+  if (audioCtx?.state === 'suspended') {
+    audioCtx.resume();
+  }
+  scheduleMelody(0);
+}
+
+function stopMusic() {
+  if (musicTimer) {
+    clearTimeout(musicTimer);
+    musicTimer = null;
+  }
+  if (customAudio) {
+    customAudio.pause();
+    customAudio.currentTime = 0;
+    customAudio = null;
+  }
+}
+
+function startMusic() {
+  stopMusic();
+  if (activeConfig.musicUrl) {
+    customAudio = new Audio(activeConfig.musicUrl);
+    customAudio.loop = true;
+    customAudio.play().catch(() => {
+      customAudio = null;
+      if (isMusicPlaying) startBuiltinMelody();
+    });
+  } else {
+    startBuiltinMelody();
+  }
+}
+
 const musicToggleBtn = document.getElementById('music-toggle-btn');
 musicToggleBtn.addEventListener('click', () => {
   isMusicPlaying = !isMusicPlaying;
@@ -1057,18 +1099,34 @@ musicToggleBtn.addEventListener('click', () => {
   musicToggleBtn.textContent = isMusicPlaying ? '🎵 Music: On' : '🎵 Music: Off';
 
   if (isMusicPlaying) {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!audioCtx && AudioContextClass) {
-      audioCtx = new AudioContextClass();
-    }
-    if (audioCtx?.state === 'suspended') {
-      audioCtx.resume();
-    }
-    scheduleMelody(0);
-  } else if (musicTimer) {
-    clearTimeout(musicTimer);
-    musicTimer = null;
+    startMusic();
+  } else {
+    stopMusic();
   }
+});
+
+document.getElementById('input-music-file').addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  if (file.size > 4 * 1024 * 1024) {
+    customizeStatus.textContent = 'Please choose an audio file under 4 MB (or use a Song URL).';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    document.getElementById('input-music-url').value = String(reader.result || '');
+    customizeStatus.textContent = 'Audio attached! (Local uploads save in this browser.)';
+  };
+  reader.onerror = () => {
+    customizeStatus.textContent = 'Could not read that audio file.';
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('clear-music-btn').addEventListener('click', () => {
+  document.getElementById('input-music-url').value = '';
+  document.getElementById('input-music-file').value = '';
+  customizeStatus.textContent = 'Switched back to built-in birthday melody.';
 });
 
 document.getElementById('add-memory-btn').addEventListener('click', () => {
@@ -1084,10 +1142,13 @@ customizeForm.addEventListener('submit', (e) => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(activeConfig));
   } catch {
-    customizeStatus.textContent = 'Applied! (Browser storage is full for large photos.)';
+    customizeStatus.textContent = 'Applied! (Browser storage is full for large files.)';
   }
   isUnlocked = !activeConfig.passcode;
   applyConfig(activeConfig);
+  if (isMusicPlaying) {
+    startMusic();
+  }
   showStage(activeConfig.passcode ? 'stage-lock' : 'stage-intro');
   customizeDialog.close();
 });
@@ -1098,6 +1159,7 @@ document.getElementById('copy-share-link-btn').addEventListener('click', async (
   let hadLocalUpload = false;
   const shareableCfg = {
     ...cfg,
+    musicUrl: cfg.musicUrl.startsWith('data:') ? ((hadLocalUpload = true), '') : cfg.musicUrl,
     memories: cfg.memories.map((m) => {
       if (m.imageUrl.startsWith('data:')) {
         hadLocalUpload = true;
@@ -1111,7 +1173,7 @@ document.getElementById('copy-share-link-btn').addEventListener('click', async (
   try {
     await navigator.clipboard.writeText(url);
     customizeStatus.textContent = hadLocalUpload
-      ? 'Share link copied! (Uploaded local photos were omitted—use Photo URLs for shared links.)'
+      ? 'Share link copied! (Uploaded local files were omitted—use URLs for shared links.)'
       : 'Shareable link copied to clipboard!';
   } catch {
     window.location.hash = `c=${encodeConfigToHash(shareableCfg)}`;

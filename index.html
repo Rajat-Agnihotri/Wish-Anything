@@ -416,6 +416,26 @@
       </fieldset>
 
       <fieldset class="form-fieldset">
+        <legend>Background Music</legend>
+        <div class="form-group">
+          <label for="input-music-url">Custom song URL (optional — leave blank for built-in melody)</label>
+          <input
+            type="url"
+            id="input-music-url"
+            name="musicUrl"
+            placeholder="https://example.com/song.mp3"
+          >
+        </div>
+        <div class="photo-upload-row">
+          <label for="input-music-file" class="file-upload-label">Or upload audio file</label>
+          <input type="file" id="input-music-file" accept="audio/*" hidden>
+          <button type="button" class="btn btn-ghost btn-sm" id="clear-music-btn">
+            Use Built-in Melody
+          </button>
+        </div>
+      </fieldset>
+
+      <fieldset class="form-fieldset">
         <legend>Personal Letter &amp; Wish</legend>
         <div class="form-group">
           <label for="input-letter">Birthday letter (separate paragraphs with a blank line)</label>
