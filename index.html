@@ -12,7 +12,6 @@
 <body>
   <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
-  <!-- Top Controls Bar -->
   <div class="top-bar">
     <div class="top-bar-left">
       <button
@@ -34,7 +33,7 @@
       </button>
     </div>
     <div class="top-bar-right">
-      <button type="button" class="pill-btn" id="open-customize-btn">
+      <button type="button" class="pill-btn creator-only" id="open-customize-btn">
         ✏️ Customize
       </button>
     </div>
@@ -42,10 +41,8 @@
 
   <main class="card-viewport">
     <div class="card-frame" id="card-frame">
-      <!-- Floating Hearts Background Layer -->
       <div class="floating-hearts" id="floating-hearts" aria-hidden="true"></div>
 
-      <!-- STAGE 0: Optional 4-Digit Passcode Lock -->
       <section class="stage is-active" id="stage-lock" aria-labelledby="lock-heading" hidden>
         <div class="stage-inner center-stage">
           <div class="lock-icon" aria-hidden="true">🔐</div>
@@ -73,7 +70,6 @@
         </div>
       </section>
 
-      <!-- STAGE 1: Intro Greeting -->
       <section class="stage" id="stage-intro" aria-labelledby="intro-heading">
         <div class="stage-inner center-stage">
           <p class="eyebrow" id="birthday-badge">A celebration in a link</p>
@@ -90,11 +86,11 @@
             <button type="button" class="btn btn-primary btn-lg" id="tap-to-open-btn">
               Tap to Open ✨
             </button>
-            <button type="button" class="btn btn-secondary" id="intro-customize-btn">
+            <button type="button" class="btn btn-secondary creator-only" id="intro-customize-btn">
               Make Your Own ✏️
             </button>
           </div>
-          <div class="how-it-works" aria-label="How this card works">
+          <div class="how-it-works creator-only" aria-label="How this card works">
             <p class="how-title">How it works</p>
             <p class="how-text">
               Tap <strong>Open</strong> to pop 4 balloons, blow out the candle, cut the cake, and read the letter — or tap <strong>Make Your Own</strong> to customize names, theme, photos, and copy a shareable link.
@@ -103,7 +99,6 @@
         </div>
       </section>
 
-      <!-- STAGE 2: Pop All 4 Balloons Mini-Game -->
       <section class="stage" id="stage-balloons" aria-labelledby="balloons-heading" hidden>
         <div class="stage-inner center-stage">
           <p class="eyebrow">Mini-Game</p>
@@ -124,7 +119,6 @@
         </div>
       </section>
 
-      <!-- STAGE 3: Cake, Candle Blow & Cut -->
       <section class="stage" id="stage-cake" aria-labelledby="cake-heading" hidden>
         <div class="stage-inner center-stage">
           <div class="bunting" aria-hidden="true">
@@ -170,7 +164,6 @@
         </div>
       </section>
 
-      <!-- STAGE 4: Memories & Bond Traits -->
       <section class="stage" id="stage-memories" aria-labelledby="memories-heading" hidden>
         <div class="stage-inner">
           <div class="stage-header-compact">
@@ -195,10 +188,8 @@
         </div>
       </section>
 
-      <!-- STAGE 5: Final Personal Letter -->
       <section class="stage" id="stage-letter" aria-labelledby="letter-heading" hidden>
         <div class="stage-inner">
-          <!-- Interactive Wax-Sealed Envelope -->
           <div class="envelope-stage" id="envelope-stage">
             <button
               type="button"
@@ -237,7 +228,7 @@
               <button type="button" class="btn btn-secondary" id="replay-btn">
                 Replay Card ↺
               </button>
-              <button type="button" class="btn btn-primary" id="letter-customize-btn">
+              <button type="button" class="btn btn-primary creator-only" id="letter-customize-btn">
                 Make Your Own ✨
               </button>
             </div>
@@ -245,7 +236,6 @@
         </div>
       </section>
 
-      <!-- Stage Progress Dots & Skip -->
       <div class="card-bottom-nav" id="card-bottom-nav">
         <nav class="stage-dots" id="stage-dots" aria-label="Card progress">
           <button type="button" class="dot is-current" data-stage="stage-intro" aria-label="Step 1: Greeting"></button>
@@ -261,7 +251,6 @@
     </div>
   </main>
 
-  <!-- Memory Detail Modal -->
   <dialog id="memory-dialog" class="memory-dialog" closedby="any" aria-labelledby="dialog-title">
     <div class="dialog-content">
       <button type="button" class="dialog-close" id="dialog-close-btn" aria-label="Close memory">
@@ -276,7 +265,6 @@
     </div>
   </dialog>
 
-  <!-- Dynamic Personalization Modal -->
   <dialog id="customize-dialog" class="customize-dialog" closedby="any" aria-labelledby="customize-title">
     <div class="customize-header">
       <h1 id="customize-title" class="customize-title">Create &amp; Customize Card</h1>

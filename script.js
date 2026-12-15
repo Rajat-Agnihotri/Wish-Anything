@@ -1,4 +1,3 @@
-// Default configuration and themes
 const STORAGE_KEY = 'birthday_card_config_v2';
 
 const THEMES = {
@@ -112,7 +111,6 @@ const DEFAULT_CONFIG = {
   wishGrantedText: 'Your wish is locked in! Now cut a slice of your cake! ✨',
 };
 
-// State, URL hash, and storage helpers
 function cloneDefault() {
   return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
 }
@@ -202,24 +200,22 @@ function loadInitialConfig() {
       return sanitizeConfig(decodeConfigFromHash(window.location.hash.slice(3)));
     }
   } catch {
-    // Ignore malformed hash
   }
 
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) return sanitizeConfig(JSON.parse(saved));
   } catch {
-    // Ignore storage errors
   }
 
   return cloneDefault();
 }
 
+const isSharedView = window.location.hash.startsWith('#c=');
 let activeConfig = loadInitialConfig();
 let isUnlocked = !activeConfig.passcode;
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Stage navigation
 const STAGE_IDS = [
   'stage-lock',
   'stage-intro',
@@ -275,7 +271,6 @@ for (const dot of stageDots.querySelectorAll('.dot')) {
   });
 }
 
-// Rendering and floating background elements
 function buildFloatingHearts() {
   const container = document.getElementById('floating-hearts');
   const hearts = ['♥', '♡', '❤', '✦'];
@@ -418,7 +413,6 @@ function applyConfig(cfg) {
   setupBalloons();
 }
 
-// Interactive stages (lock, balloons, cake, envelope)
 document.getElementById('passcode-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const input = document.getElementById('passcode-input');
@@ -604,7 +598,6 @@ document.getElementById('replay-btn').addEventListener('click', () => {
   showStage('stage-intro');
 });
 
-// Motion Pause Toggle (WCAG 2.2.2)
 const motionToggleBtn = document.getElementById('motion-toggle-btn');
 motionToggleBtn.addEventListener('click', () => {
   const paused = document.body.classList.toggle('motion-paused');
@@ -615,7 +608,6 @@ motionToggleBtn.addEventListener('click', () => {
   );
 });
 
-// Dialog light-dismiss and memory modal
 function setupLightDismissFallback(dialog) {
   if (!('closedBy' in HTMLDialogElement.prototype)) {
     const outside = (e) => {
@@ -653,7 +645,6 @@ function openMemoryDialog(memory) {
   memoryDialog.showModal();
 }
 
-// Dynamic customizer modal
 const customizeDialog = document.getElementById('customize-dialog');
 const customizeForm = document.getElementById('customize-form');
 const pickupLinesEditorList = document.getElementById('pickup-lines-editor-list');
@@ -889,6 +880,7 @@ function createMemoryEditorCard(memory = {}, index = 0) {
 }
 
 function openCustomizeDialog() {
+  if (isSharedView) return;
   customizeStatus.textContent = '';
 
   const themeRadio = customizeForm.querySelector(
@@ -1009,7 +1001,6 @@ document.getElementById('add-coupon-btn').addEventListener('click', () => {
   row.querySelector('input').focus();
 });
 
-// Send a Kiss Back
 let kissCount = 0;
 document.getElementById('send-kiss-btn').addEventListener('click', () => {
   kissCount += 1;
@@ -1020,7 +1011,6 @@ document.getElementById('send-kiss-btn').addEventListener('click', () => {
   launchConfetti();
 });
 
-// Dynamic Music Player (Custom Audio URL/File or Built-in Web Audio Melody)
 let audioCtx = null;
 let musicTimer = null;
 let customAudio = null;
@@ -1228,7 +1218,6 @@ document.getElementById('reset-defaults-btn').addEventListener('click', () => {
   customizeStatus.textContent = 'Reset to default template.';
 });
 
-// Confetti canvas
 const confettiCanvas = document.getElementById('confetti-canvas');
 const ctx = confettiCanvas.getContext('2d');
 let particles = [];
@@ -1290,7 +1279,7 @@ function animateConfetti() {
   }
 }
 
-// Initialize app
+document.body.classList.toggle('is-shared-view', isSharedView);
 buildFloatingHearts();
 applyConfig(activeConfig);
 showStage(activeConfig.passcode ? 'stage-lock' : 'stage-intro');
