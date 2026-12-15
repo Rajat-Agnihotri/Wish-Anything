@@ -322,6 +322,12 @@ function applyConfig(cfg) {
   document.getElementById('intro-mascot').textContent = cfg.mascot;
   document.getElementById('cake-mascot').textContent = cfg.mascot;
 
+  const howBalloonCount = document.getElementById('how-balloon-count');
+  if (howBalloonCount) {
+    howBalloonCount.textContent =
+      cfg.balloonCount === 1 ? '1 balloon' : `${cfg.balloonCount} balloons`;
+  }
+
   const counterEl = document.getElementById('love-counter');
   if (cfg.specialDate) {
     const start = new Date(`${cfg.specialDate}T00:00:00`);
@@ -447,7 +453,8 @@ function setupBalloons() {
 
   let currentIdx = 0;
   let poppedCount = 0;
-  heading.textContent = `Pop All ${totalBalloons} Balloons!`;
+  heading.textContent =
+    totalBalloons === 1 ? 'Pop the Balloon!' : `Pop All ${totalBalloons} Balloons!`;
   status.textContent = `Tap the balloon to pop it (0 / ${totalBalloons} popped)`;
   grid.replaceChildren();
   stepNextBtn.hidden = true;
@@ -495,7 +502,10 @@ function setupBalloons() {
       if (idx + 1 < totalBalloons) {
         stepNextBtn.hidden = false;
       } else {
-        status.textContent = `Yay! All ${totalBalloons} balloons popped! 🎉`;
+        status.textContent =
+          totalBalloons === 1
+            ? 'Yay! Balloon popped! 🎉'
+            : `Yay! All ${totalBalloons} balloons popped! 🎉`;
         nextBtn.hidden = false;
       }
     });
